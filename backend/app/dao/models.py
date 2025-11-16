@@ -30,4 +30,19 @@ class User(Base):
     invite_qr = Column(String, unique=True, nullable=True, index=True)
     invited_guests = Column(Integer, default=0)
     invited_at = Column(DateTime, nullable=True)
+    registered_at = Column(DateTime, nullable=True)  # Дата регистрации пользователя
     scan_history = Column(ARRAY(DateTime), nullable=True)
+    bonus_balance = Column(Integer, default=0)  # Бонусный баланс из AxleCRM
+    axle_id = Column(String, nullable=True)  # ID клиента в AxleCRM
+
+
+class QRActionLog(Base):
+    __tablename__ = "qr_action_logs"
+    __table_args__ = {"schema": "public"}
+
+    id = Column(Integer, primary_key=True)
+    scanned_at = Column(DateTime, server_default=func.now(), nullable=False)  # дата и время сканирования
+    employee_tg_id = Column(BigInteger, nullable=True)  # TG ID сотрудника (может быть пустым)
+    guest_tg_id = Column(BigInteger, nullable=False)     # TG ID клиента
+    action = Column(String, nullable=False)              # действие (начисление/списание)
+    coupon = Column(String, nullable=True)               # купон (если есть)

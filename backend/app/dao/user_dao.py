@@ -43,10 +43,7 @@ class UserDAO(BaseDAO):
             permanent_qr = f"{telegram_id}_{unique_code}"
             logger.info(f"debug: create_user source_of_info={source_of_info!r}")
             invite_qr_to_save = invite_qr if is_employee else None 
-            # Генерируем приветственный купон и QR-код для него
-            welcome_coupon = f"WELCOME_{str(uuid.uuid4())[:8]}"
-            welcome_qr = f"{telegram_id}_{welcome_coupon}"
-             # Создаем нового пользователя
+            # Создаем нового пользователя
             new_user = User(
                 telegram_id=telegram_id,
                 name=name,
@@ -58,11 +55,13 @@ class UserDAO(BaseDAO):
                 hookah_count=0,
                 total_hookah_count=0,
                 token=None,
-                coupons=[welcome_coupon],  # Приветственный купон
-                qr_code_coupons=[welcome_qr],  # QR-код для приветственного купона
+                coupons=[],  # Пустой список купонов
+                qr_code_coupons=[],  # Пустой список QR-кодов
                 qr_code_permanent=permanent_qr,
                 invite_qr=invite_qr_to_save,
-                invited_guests=0
+                invited_guests=0,
+                scan_history=None,  # Инициализируем как None для корректной работы с PostgreSQL ARRAY
+                registered_at=datetime.utcnow()
             )
             
             self.session.add(new_user)
@@ -300,7 +299,9 @@ class UserDAO(BaseDAO):
             "qr_code_coupons": qr_codes_list,
             "source_of_info": user.source_of_info,
             "invite_qr": user.invite_qr,
-            "invited_guests": user.invited_guests
+            "invited_guests": user.invited_guests,
+            "bonus_balance": user.bonus_balance if user.bonus_balance is not None else 0,
+            "axle_id": user.axle_id
         }
 
     async def get_by_invite_qr(self, invite_qr: str) -> Optional[User]:

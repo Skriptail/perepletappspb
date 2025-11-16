@@ -5,9 +5,11 @@ from datetime import datetime
 class UserPersonalResponse(BaseModel):
     name: str
     total_hookah_count: int
+    hookah_count: int
     coupons: List[str] = []
     qr_code_permanent: str
     qr_code_coupons: List[str] = []
+    bonus_balance: int = 0
 
 class CouponResponse(BaseModel):
     coupons: List[str] = []
@@ -43,6 +45,7 @@ class UserResponse(BaseModel):
     invite_qr: str | None = None
     invited_guests: int = 0
     invited_at: datetime | None = None
+    bonus_balance: int = 0
 
 class UserCreateRequest(BaseModel):
     telegram_id: int
@@ -54,8 +57,9 @@ class UserCreateRequest(BaseModel):
     invited_at: datetime | None = None
 
 class QRCodeRequest(BaseModel):
-    telegram_id: int
+    telegram_id: int  # ID клиента (чей QR сканируют)
     qrData: str
+    employee_tg_id: int  # ID сотрудника (кто сканирует)
 
 class QRCodeScanResponse(BaseModel):
     success: bool = True
